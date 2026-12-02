@@ -13,7 +13,7 @@ npm run dev
 
 # Authentication
 
-The app ships with email/password authentication:
+The app ships with email/password authentication and GitHub OAuth:
 
 - Users are stored in SQLite (default `./data/rundev.db`, override with `DATABASE_PATH`).
 - Passwords are hashed with `scrypt` (never stored in plaintext).
@@ -28,10 +28,34 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 # paste the output as SESSION_PASSWORD in .env
 ```
 
-Routes:
+## Login with GitHub (OAuth web flow)
+
+1. Create an OAuth App at https://github.com/settings/developers
+   ("New OAuth App").
+2. Set **Homepage URL** to `http://localhost:3000` and **Authorization callback
+   URL** to `http://localhost:3000/auth/github/callback`.
+3. Copy the **Client ID** and generate a **Client secret**, then fill `.env`:
+
+```bash
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+GITHUB_REDIRECT_URI=http://localhost:3000/auth/github/callback
+```
+
+The flow is implemented with server routes:
+
+- `GET /auth/github` — stores a CSRF `state` cookie and redirects to GitHub.
+- `GET /auth/github/callback` — validates `state`, exchanges the code for a
+  token, reads the profile + verified email, links or creates the user, then
+  saves the session and redirects to `/dashboard`.
+
+Existing email/password accounts are linked by email automatically. The Client
+secret is only used server-side; it is never sent to the browser.
+
+## Routes
 
 - `/signup` — create an account
-- `/login` — log in
+- `/login` — log in (email/password or GitHub)
 - `/dashboard` — protected area (redirects to `/login` when logged out)
 
 The current user is loaded once in the root route (`beforeLoad`) and exposed via
