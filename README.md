@@ -212,3 +212,10 @@ Files prefixed with `demo` can be safely deleted. They are there to provide a st
 You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
 
 For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+
+## Kontribusi
+
+1. Fork repo ini
+2. Buat branch fitur (`git switch -c fitur/nama`)
+3. Commit perubahan
+4. Buka Pull Request ke `main`
