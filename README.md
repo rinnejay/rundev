@@ -11,6 +11,56 @@ npm install
 npm run dev
 ```
 
+# Authentication
+
+The app ships with email/password authentication and GitHub OAuth:
+
+- Users are stored in SQLite (default `./data/rundev.db`, override with `DATABASE_PATH`).
+- Passwords are hashed with `scrypt` (never stored in plaintext).
+- Sessions are encrypted cookies managed by `iron-session`.
+
+Set a session secret in `.env` (see `.env.example`). In development a fallback
+secret is used, but production requires `SESSION_PASSWORD` (min. 32 characters):
+
+```bash
+cp .env.example .env
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+# paste the output as SESSION_PASSWORD in .env
+```
+
+## Login with GitHub (OAuth web flow)
+
+1. Create an OAuth App at https://github.com/settings/developers
+   ("New OAuth App").
+2. Set **Homepage URL** to `http://localhost:3000` and **Authorization callback
+   URL** to `http://localhost:3000/auth/github/callback`.
+3. Copy the **Client ID** and generate a **Client secret**, then fill `.env`:
+
+```bash
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+GITHUB_REDIRECT_URI=http://localhost:3000/auth/github/callback
+```
+
+The flow is implemented with server routes:
+
+- `GET /auth/github` — stores a CSRF `state` cookie and redirects to GitHub.
+- `GET /auth/github/callback` — validates `state`, exchanges the code for a
+  token, reads the profile + verified email, links or creates the user, then
+  saves the session and redirects to `/dashboard`.
+
+Existing email/password accounts are linked by email automatically. The Client
+secret is only used server-side; it is never sent to the browser.
+
+## Routes
+
+- `/signup` — create an account
+- `/login` — log in (email/password or GitHub)
+- `/dashboard` — protected area (redirects to `/login` when logged out)
+
+The current user is loaded once in the root route (`beforeLoad`) and exposed via
+router context as `user`, so any component can read it with `useRouteContext`.
+
 # Building For Production
 
 To build this application for production:
@@ -34,7 +84,6 @@ If you prefer not to use Tailwind CSS:
 
 ## Linting & Formatting
 
-
 This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
 
 ```bash
@@ -42,7 +91,6 @@ npm run lint
 npm run format
 npm run check
 ```
-
 
 ## Deploy with Nitro
 
@@ -56,8 +104,6 @@ node .output/server/index.mjs
 The build output is a self-contained Node server. To deploy, push the `.output/` directory to your host (Render, Fly.io, your own VPS, etc.) and run the server command above.
 
 For host-specific presets (Vercel, Netlify, Cloudflare, AWS Lambda, etc.) and tuning, see https://v3.nitro.build/deploy.
-
-
 
 ## Routing
 
@@ -76,7 +122,7 @@ Now that you have two routes you can use a `Link` component to navigate between 
 To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
 
 ```tsx
-import { Link } from "@tanstack/react-router";
+import { Link } from '@tanstack/react-router'
 ```
 
 Then anywhere in your JSX you can use it like so:
@@ -144,11 +190,11 @@ const getServerTime = createServerFn({
 // Use in a component
 function MyComponent() {
   const [time, setTime] = useState('')
-  
+
   useEffect(() => {
     getServerTime().then(setTime)
   }, [])
-  
+
   return <div>Server time: {time}</div>
 }
 ```
@@ -201,11 +247,9 @@ function PeopleComponent() {
 
 Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
 
-
 # Demo files
 
 Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
 
 # Learn More
 
